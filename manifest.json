@@ -1,0 +1,24 @@
+{
+  "name": "LAS VEGAS VIP SLOT",
+  "short_name": "VIP SLOT",
+  "description": "Las Vegas Premium Casino Slot Machine",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#070707",
+  "theme-color": "#070707",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

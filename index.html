@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>LAS VEGAS VIP SLOT</title>
+    <!-- ── ここからPWA用の設定を追記 ── -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.png"> <!-- iOS(iPhone)用アイコン -->
+    <meta name="apple-mobile-web-app-capable" content="yes"> <!-- iOSフルスクリーン化 -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <!-- ── ここまで ── -->
+    <meta name="theme-color" content="#070707">
+    <style>
+        :root {
+            /* 24Kゴールドをイメージした多層グラデーション */
+            --gold-metallic: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
+            --gold-light: #ffd700;
+            --neon-red: 0 0 10px #ff0055, 0 0 20px #ff0055, inset 0 0 10px #ff0055;
+            --neon-gold: 0 0 15px #ffd700, 0 0 30px #ff8c00;
+            --glass-shine: linear-gradient(120deg, rgba(255,255,255,0) 30%, rgba(255,255,255,0.4) 40%, rgba(255,255,255,0.4) 45%, rgba(255,255,255,0) 50%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            /* ── ここを書き換え ── */
+            background: 
+                radial-gradient(circle at center, rgba(31, 20, 5, 0.4) 0%, rgba(7, 7, 7, 0.85) 100%), /* 視認性を上げるための暗転レイヤー */
+                url('back.png') no-repeat center center; /* 自作の背景画像 */
+            background-size: cover; /* 画面に隙間なくフィットさせる */
+            /* ────────────────── */
+            color: #fff;
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            align-items: center;
+        }
+
+        /* ── トップ画面 ── */
+        #top-screen {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #3a2200 0%, #050505 100%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .title-gold {
+            font-size: 3.2rem;
+            font-weight: 900;
+            background: var(--gold-metallic);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 3px 3px 0px #000, 0 0 20px rgba(255,215,0,0.4);
+            letter-spacing: 3px;
+            transform: skewX(-5deg);
+        }
+
+        .subtitle {
+            color: #ff0055;
+            font-size: 1.2rem;
+            letter-spacing: 6px;
+            text-shadow: var(--neon-red);
+            margin-bottom: 60px;
+        }
+
+        .btn-start-game {
+            background: var(--gold-metallic);
+            color: #000;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(255,215,0,0.4);
+            transition: transform 0.1s;
+        }
+        .btn-start-game:active {
+            transform: scale(0.95);
+        }
+
+        /* ── 倍率表モーダル ── */
+        #payout-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 80;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        #payout-modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: linear-gradient(180deg, #151005 0%, #050505 100%);
+            border: 3px solid transparent;
+            border-image: var(--gold-metallic) 1;
+            border-radius: 4px;
+            padding: 25px;
+            width: 85%;
+            max-width: 340px;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255,215,0,0.5);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .payout-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            font-size: 1.2rem;
+            border-bottom: 1px dashed #443311;
+        }
+
+        /* ── ヘッダーディスプレイ ── */
+        header {
+            width: 100%;
+            max-width: 480px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 5;
+        }
+
+        .display-board {
+            background: #000;
+            border: 2px solid #554422;
+            box-shadow: inset 0 0 10px rgba(255,215,0,0.2);
+            padding: 5px 15px;
+            border-radius: 6px;
+            text-align: center;
+            min-width: 130px;
+        }
+
+        .status-label {
+            font-size: 0.7rem;
+            color: #888;
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+        }
+
+        .status-value {
+            font-size: 1.5rem;
+            color: #ffcc00;
+            text-shadow: 0 0 10px rgba(255,204,0,0.6);
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+        }
+
+        /* ── メイン：重厚なスロット筐体 ── */
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-width: 480px;
+            padding: 15px;
+        }
+
+        .slot-cabinet {
+            background: linear-gradient(180deg, #2d2d2d 0%, #151515 50%, #0a0a0a 100%);
+            border: 8px solid transparent;
+            border-image: var(--gold-metallic) 1;
+            padding: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.9), 0 0 30px rgba(255, 140, 0, 0.2);
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            position: relative;
+        }
+
+        /* ネオン装飾ライン */
+        .slot-cabinet::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border: 1px solid #ff0055;
+            pointer-events: none;
+            box-shadow: var(--neon-red);
+            opacity: 0.7;
+        }
+
+        /* 物理的な奥行きのあるリール窓 */
+        .reel-window {
+            background: #000;
+            border: 3px solid #1a1a1a;
+            box-shadow: 
+                inset 0 25px 30px rgba(0,0,0,0.95), 
+                inset 0 -25px 30px rgba(0,0,0,0.95),
+                0 0 10px rgba(0,0,0,0.8);
+            border-radius: 4px;
+            height: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .reel {
+            display: flex;
+            flex-direction: column;
+            position: absolute;
+            width: 100%;
+            top: 0; left: 0;
+        }
+
+        .reel.spinning {
+            animation: spin 0.12s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-33.33%); }
+        }
+
+        /* 図柄のスタイル */
+        .reel-window .symbol {
+            height: calc((100vw - 90px) / 3);
+            max-height: 125px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3.5rem;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+            transition: background 0.2s;
+        }
+
+        /* 当たり時のバックライトネオン */
+        .symbol.glow-win {
+            background: radial-gradient(circle, rgba(255,215,0,0.6) 0%, rgba(255,140,0,0) 70%);
+            animation: flash 0.4s infinite alternate;
+        }
+
+        @keyframes flash {
+            from { opacity: 0.5; }
+            to { opacity: 1; }
+        }
+
+        /* ── フッターコントロール ── */
+        footer {
+            width: 100%;
+            max-width: 480px;
+            background: linear-gradient(180deg, #151515 0%, #020202 100%);
+            border-top: 3px solid #332200;
+            padding: 20px 15px 35px 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* ベットボタンの高級化 */
+        .bet-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .btn-bet {
+            flex: 1;
+            background: linear-gradient(180deg, #333 0%, #111 100%);
+            border: 2px solid #554422;
+            color: #aaa;
+            padding: 10px 0;
+            font-size: 1.1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.1), 0 3px 5px rgba(0,0,0,0.5);
+        }
+
+        .btn-bet.active {
+            background: var(--gold-metallic);
+            color: #000;
+            border-color: #fff;
+            box-shadow: var(--neon-gold), 0 0 10px rgba(255,255,255,0.5);
+            text-shadow: 1px 1px 0px rgba(255,255,255,0.5);
+        }
+
+        /* アクションボタンのギラギラ化 */
+        .action-container {
+            display: flex;
+            gap: 20px;
+        }
+
+        .btn-action {
+            flex: 1;
+            height: 60px;
+            font-size: 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid rgba(255,255,255,0.3);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.6);
+        }
+
+        /* ボタンの光沢が走るエフェクト(シマー) */
+        .btn-action::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--glass-shine);
+            background-size: 200% 100%;
+            animation: sheen 4s infinite linear;
+        }
+
+        @keyframes sheen {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        #btn-stop {
+            background: linear-gradient(180deg, #ff3333 0%, #990000 100%);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(255, 0, 85, 0.4);
+        }
+
+        #btn-spin {
+            background: linear-gradient(180deg, #00ee00 0%, #006600 100%);
+            color: #fff;
+            box-shadow: 0 0 20px rgba(0, 238, 0, 0.4);
+        }
+        
+        #btn-spin:disabled, #btn-stop:disabled {
+            background: #222 !important;
+            color: #555 !important;
+            border-color: #333 !important;
+            box-shadow: none !important;
+        }
+
+        /* ── BIG WIN / GAME OVER 共通オーバレイ ── */
+        #win-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        #win-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .big-win-text {
+            font-size: 4.5rem;
+            background: linear-gradient(180deg, #fff 0%, #ffea00 40%, #ff6a00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: bounce 0.4s infinite alternate;
+            filter: drop-shadow(0 0 20px #ffd700);
+            letter-spacing: 4px;
+        }
+
+        /* ゲームオーバー用のテキスト装飾 */
+        .game-over-text {
+            font-size: 4rem;
+            color: #ff0055;
+            text-shadow: var(--neon-red), 0 0 30px #ff0055;
+            letter-spacing: 2px;
+            animation: blink 0.5s infinite alternate;
+        }
+
+        @keyframes blink {
+            from { opacity: 0.3; }
+            to { opacity: 1; }
+        }
+
+        /* ── ハズレ時の暗転幕 ── */
+        .slot-cabinet.darken::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            pointer-events: none;
+            animation: overlay-fade 0.6s ease-out;
+        }
+
+        @keyframes overlay-fade {
+            0% { background: rgba(0, 0, 0, 0); }
+            50% { background: rgba(0, 0, 0, 0.75); }
+            100% { background: rgba(0, 0, 0, 0); }
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 95;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- タイトル画面 -->
+    <div id="top-screen">
+        <h1 class="title-gold">LAS VEGAS</h1>
+        <p class="subtitle">VIP PREMIUM</p>
+        <button class="btn-start-game" onclick="startGame()">TAP TO SPIN</button>
+    </div>
+
+    <!-- モーダル（新倍率に修正済み） -->
+    <div id="payout-modal">
+        <div class="modal-content">
+            <div class="modal-title">💰 VIP PAYOUTS 💰</div>
+            <div class="payout-row"><span>🎰 JACKPOT</span><span style="color:#ffd700">x100</span></div>
+            <div class="payout-row"><span>7️⃣ SEVEN</span><span style="color:#ffd700">x50</span></div>
+            <div class="payout-row"><span>💎 DIAMOND</span><span style="color:#ffd700">x30</span></div>
+            <div class="payout-row"><span>👑 CROWN</span><span style="color:#ffd700">x5</span></div>
+            <div class="payout-row"><span>🔔 BELL</span><span style="color:#ffd700">x3</span></div>
+            <div class="payout-row"><span>🍒 CHERRY</span><span style="color:#ffd700">x2</span></div>
+            <button class="btn-close-modal" onclick="toggleModal(false)" style="margin-top:20px; background:var(--gold-metallic); padding:10px 25px; border:none; font-weight:bold; border-radius:4px; cursor:pointer;">CLOSE</button>
+        </div>
+    </div>
+
+    <!-- スコア表示 -->
+    <header>
+        <div class="display-board">
+            <div class="status-label">MAX SCORE</div>
+            <div id="high-score" class="status-value">1000</div>
+        </div>
+        <div class="display-board">
+            <div class="status-label">CREDITS</div>
+            <div id="credits" class="status-value">500</div>
+        </div>
+        <button class="btn-bet" onclick="toggleModal(true)" style="flex:none; padding:8px 15px; font-size:0.8rem;">INFO</button>
+    </header>
+
+    <!-- スロット本体 -->
+    <main>
+        <div id="slot-cabinet" class="slot-cabinet">
+            <div class="reel-window"><div id="reel-0" class="reel"></div></div>
+            <div class="reel-window"><div id="reel-1" class="reel"></div></div>
+            <div class="reel-window"><div id="reel-2" class="reel"></div></div>
+        </div>
+    </main>
+
+    <!-- コントロールパネル -->
+    <footer>
+        <div class="bet-container">
+            <button class="btn-bet active" onclick="selectBet(1, this)">1</button>
+            <button class="btn-bet" onclick="selectBet(5, this)">5</button>
+            <button class="btn-bet" onclick="selectBet(10, this)">10</button>
+            <button class="btn-bet" onclick="selectBet(20, this)">20</button>
+            <button class="btn-bet" onclick="selectBet(50, this)">50</button>
+        </div>
+        <div class="action-container">
+            <button id="btn-stop" class="btn-action" onclick="stopSlot()" disabled>STOP</button>
+            <button id="btn-spin" class="btn-action" onclick="startSlot()">SPIN</button>
+        </div>
+    </footer>
+
+    <!-- エフェクト用オーバーレイ (BIG WIN / GAME OVER 兼用) -->
+    <div id="win-overlay" onclick="closeOverlay()">
+        <div id="overlay-text" class="big-win-text">BIG WIN!</div>
+        <div id="win-amount" style="font-size:2.5rem; color:#fff; font-weight:bold; margin-top:15px; text-shadow:0 0 15px #ffd700;">+0</div>
+    </div>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <script>
+        const SYMBOLS = ['🎰', '7️⃣', '💎', '👑', '🍒', '🔔'];
+        let credits = 500;
+        let highScore = parseInt(localStorage.getItem('slot_highscore')) || 1000;
+        let currentBet = 1;
+        let isSpinning = false;
+        let isGameOverMode = false; // ゲームオーバー表示中かどうかのフラグ
+        let reelResults = [[], [], []];
+
+        // ── オーディオエンジン ──
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+        function initAudio() { if (!audioCtx) audioCtx = new AudioCtx(); }
+        
+        function playTone(freq, type, duration, startTimeOffset = 0, volume = 0.15) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime + startTimeOffset);
+            gain.gain.setValueAtTime(volume, audioCtx.currentTime + startTimeOffset);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + startTimeOffset + duration);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + startTimeOffset);
+            osc.stop(audioCtx.currentTime + startTimeOffset + duration);
+        }
+
+        const sounds = {
+            click: () => playTone(600, 'sine', 0.08),
+            spin: () => playTone(280, 'sawtooth', 0.15),
+            stop: () => playTone(380, 'triangle', 0.12, 0, 0.3),
+            lose: () => { playTone(200, 'sawtooth', 0.25, 0); playTone(150, 'sawtooth', 0.35, 0.12); },
+            gameOver: () => { 
+                playTone(180, 'sawtooth', 0.4, 0, 0.3); 
+                playTone(140, 'sawtooth', 0.4, 0.2, 0.3); 
+                playTone(110, 'sawtooth', 0.6, 0.4, 0.4); 
+            },
+            winNote: (freq, delay) => playTone(freq, 'square', 0.1, delay, 0.2)
+        };
+
+        document.getElementById('high-score').innerText = highScore;
+        document.getElementById('credits').innerText = credits;
+
+        function initReels() {
+            for (let i = 0; i < 3; i++) {
+                const reelEl = document.getElementById(`reel-${i}`);
+                reelEl.innerHTML = '';
+                for (let j = 0; j < 9; j++) {
+                    const sym = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+                    const symEl = document.createElement('div');
+                    symEl.className = 'symbol';
+                    symEl.innerText = sym;
+                    reelEl.appendChild(symEl);
+                }
+            }
+        }
+        initReels();
+
+        function startGame() { initAudio(); sounds.click(); document.getElementById('top-screen').style.display = 'none'; }
+        function toggleModal(show) { initAudio(); sounds.click(); document.getElementById('payout-modal').classList.toggle('active', show); }
+        function selectBet(amount, btn) { if (isSpinning) return; sounds.click(); currentBet = amount; document.querySelectorAll('.btn-bet').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+
+        function startSlot() {
+            if (isSpinning || credits < currentBet) return;
+            initAudio(); sounds.spin();
+            credits -= currentBet;
+            document.getElementById('credits').innerText = credits;
+            isSpinning = true;
+            document.getElementById('btn-spin').disabled = true;
+            document.getElementById('btn-stop').disabled = false;
+
+            for (let i = 0; i < 3; i++) document.getElementById(`reel-${i}`).classList.add('spinning');
+        }
+
+        function stopSlot() {
+            if (!isSpinning) return;
+            document.getElementById('btn-stop').disabled = true;
+
+            for (let i = 0; i < 3; i++) {
+                reelResults[i] = [
+                    SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)],
+                    SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)],
+                    SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]
+                ];
+            }
+
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => {
+                    sounds.stop();
+                    const reelEl = document.getElementById(`reel-${i}`);
+                    reelEl.classList.remove('spinning');
+                    reelEl.innerHTML = '';
+                    
+                    reelResults[i].forEach(sym => {
+                        const symEl = document.createElement('div');
+                        symEl.className = 'symbol';
+                        symEl.innerText = sym;
+                        reelEl.appendChild(symEl);
+                    });
+
+                    if (i === 2) checkResult();
+                }, i * 350); 
+            }
+        }
+
+        function checkResult() {
+            isSpinning = false;
+            document.getElementById('btn-spin').disabled = false;
+
+            let winningLines = [];
+
+            // 横列チェック
+            for (let r = 0; r < 3; r++) {
+                if (reelResults[0][r] === reelResults[1][r] && reelResults[1][r] === reelResults[2][r]) {
+                    winningLines.push({type: 'row', idx: r, sym: reelResults[0][r]});
+                }
+            }
+            // 斜めチェック
+            if (reelResults[0][0] === reelResults[1][1] && reelResults[1][1] === reelResults[2][2]) {
+                winningLines.push({type: 'diag', idx: 0, sym: reelResults[1][1]});
+            }
+            if (reelResults[0][2] === reelResults[1][1] && reelResults[1][1] === reelResults[2][0]) {
+                winningLines.push({type: 'diag', idx: 1, sym: reelResults[1][1]});
+            }
+
+            if (winningLines.length > 0) {
+                let totalMultiplier = 0;
+                winningLines.forEach(line => {
+                    totalMultiplier += getMultiplier(line.sym);
+                    highlightWin(line);
+                });
+
+                let winAmount = currentBet * totalMultiplier;
+                animateCredits(winAmount);
+                triggerBigWin(winAmount);
+            } else {
+                // ハズレ処理
+                if (credits <= 0) {
+                    // クレジットが0ならゲームオーバー
+                    triggerGameOver();
+                } else {
+                    sounds.lose();
+                    const cabinet = document.getElementById('slot-cabinet');
+                    cabinet.classList.add('darken');
+                    setTimeout(() => cabinet.classList.remove('darken'), 600);
+                }
+            }
+        }
+
+        // 💰 新しい倍率設定
+        function getMultiplier(symbol) {
+            switch(symbol) {
+                case '🎰': return 100; // JACKPOT
+                case '7️⃣': return 50;  // SEVEN
+                case '💎': return 30;  // DIAMOND
+                case '👑': return 5;   // CROWN
+                case '🔔': return 3;   // BELL
+                case '🍒': return 2;   // CHERRY
+                default: return 1;
+            }
+        }
+
+        function highlightWin(line) {
+            for (let c = 0; c < 3; c++) {
+                let targetRow = line.idx;
+                if (line.type === 'diag') {
+                    targetRow = (line.idx === 0) ? c : (2 - c);
+                }
+                const reelEl = document.getElementById(`reel-${c}`);
+                if (reelEl && reelEl.children[targetRow]) {
+                    reelEl.children[targetRow].classList.add('glow-win');
+                }
+            }
+        }
+
+        function animateCredits(amount) {
+            let targetCredits = credits + amount;
+            let startCredits = credits;
+            let duration = 3500; 
+            let startTime = null;
+
+            let soundInterval = setInterval(() => {
+                sounds.winNote(600 + (Math.random() * 400), 0);
+            }, 80);
+
+            function step(timestamp) {
+                if (!startTime) startTime = timestamp;
+                let progress = timestamp - startTime;
+                let current = Math.min(Math.floor(startCredits + (amount * (progress / duration))), targetCredits);
+                
+                credits = current;
+                document.getElementById('credits').innerText = credits;
+
+                if (credits > highScore) {
+                    highScore = credits;
+                    localStorage.setItem('slot_highscore', highScore);
+                    document.getElementById('high-score').innerText = highScore;
+                }
+
+                if (progress < duration) {
+                    window.requestAnimationFrame(step);
+                } else {
+                    clearInterval(soundInterval);
+                    credits = targetCredits;
+                    document.getElementById('credits').innerText = credits;
+                }
+            }
+            window.requestAnimationFrame(step);
+        }
+
+        /* ── 演出系 ── */
+        let confettiInterval;
+        function triggerBigWin(amount) {
+            isGameOverMode = false;
+            const tx = document.getElementById('overlay-text');
+            tx.className = 'big-win-text';
+            tx.innerText = 'BIG WIN!';
+            document.getElementById('win-amount').innerText = `+${amount}`;
+            document.getElementById('win-overlay').classList.add('active');
+            startConfetti();
+        }
+
+        // 💀 ゲームオーバー演出
+        function triggerGameOver() {
+            isGameOverMode = true;
+            sounds.gameOver();
+            
+            const tx = document.getElementById('overlay-text');
+            tx.className = 'game-over-text';
+            tx.innerText = 'GAME OVER';
+            
+            document.getElementById('win-amount').innerText = 'CREDITS EMPTY';
+            document.getElementById('win-overlay').classList.add('active');
+        }
+
+        // オーバレイをクリックして閉じた時の処理
+        function closeOverlay() {
+            sounds.click();
+            document.getElementById('win-overlay').classList.remove('active');
+            stopConfetti();
+            document.querySelectorAll('.symbol').forEach(el => el.classList.remove('glow-win'));
+
+            // ゲームオーバー状態だったら、データをリセットしてスタート画面に戻る
+            if (isGameOverMode) {
+                credits = 500; // 初期クレジットに戻す
+                document.getElementById('credits').innerText = credits;
+                initReels();
+                document.getElementById('top-screen').style.display = 'flex';
+                isGameOverMode = false;
+            }
+        }
+
+        // 紙吹雪コード
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function startConfetti() {
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            particles = [];
+            for (let i = 0; i < 100; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width, y: Math.random() * canvas.height - canvas.height,
+                    r: Math.random() * 6 + 4, d: Math.random() * canvas.height,
+                    color: `hsl(${Math.random() * 360}, 100%, 50%)`, tilt: Math.random() * 10 - 5,
+                    tiltAngleIncremental: Math.random() * 0.07 + 0.02, tiltAngle: 0
+                });
+            }
+            confettiInterval = setInterval(drawConfetti, 20);
+        }
+        function drawConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, idx) => {
+                p.tiltAngle += p.tiltAngleIncremental; p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2; p.x += Math.sin(p.tiltAngle); p.tilt = Math.sin(p.tiltAngle - idx / 3) * 15;
+                ctx.beginPath(); ctx.lineWidth = p.r; ctx.strokeStyle = p.color;
+                ctx.moveTo(p.x + p.tilt + p.r / 2, p.y); ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2); ctx.stroke();
+                if (p.y > canvas.height) {
+                    particles[idx] = { x: Math.random() * canvas.width, y: -20, r: p.r, d: p.d, color: p.color, tilt: p.tilt, tiltAngleIncremental: p.tiltAngleIncremental, tiltAngle: p.tiltAngle };
+                }
+            });
+        }
+        function stopConfetti() { clearInterval(confettiInterval); ctx.clearRect(0, 0, canvas.width, canvas.height); }
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js');
+        }
+    </script>
+</body>
+</html>
